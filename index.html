@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>碧君的歌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Serif+SC:wght@300;400;500;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ead5;
+    --paper-deep: #ead9b8;
+    --ink: #3a2a1a;
+    --ink-soft: #6b5337;
+    --warm-brown: #8b6240;
+    --accent: #b8693c;
+    --shadow: rgba(58, 30, 10, 0.18);
+    --gold: #b8924a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Serif SC', 'Songti SC', serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    line-height: 1.7;
+    position: relative;
+  }
+
+  /* Paper texture + grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(120, 70, 30, 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(120, 70, 30, 0.03) 0%, transparent 50%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.25 0 0 0 0 0.1 0 0 0 0.12 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    opacity: 0.7;
+    mix-blend-mode: multiply;
+  }
+
+  /* Vignette */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(40, 20, 0, 0.25) 100%);
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 4rem 6vw;
+    gap: 4rem;
+  }
+
+  .hero-photo-wrap {
+    position: relative;
+    aspect-ratio: 3/4;
+    max-width: 480px;
+    justify-self: end;
+    transform: rotate(-1.5deg);
+  }
+
+  .hero-photo {
+    width: 100%;
+    height: 100%;
+    background: var(--paper-deep);
+    box-shadow:
+      0 20px 50px -10px var(--shadow),
+      0 8px 20px -5px var(--shadow),
+      inset 0 0 60px rgba(139, 98, 64, 0.15);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 220, 170, 0.2), rgba(120, 70, 30, 0.3));
+    z-index: 2;
+    mix-blend-mode: overlay;
+  }
+
+  .hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Photo corner tabs (like old album mounting corners) */
+  .photo-corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: rgba(58, 30, 10, 0.3);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    z-index: 3;
+  }
+  .photo-corner.tl { top: 0; left: 0; }
+  .photo-corner.tr { top: 0; right: 0; transform: rotate(90deg); }
+  .photo-corner.bl { bottom: 0; left: 0; transform: rotate(-90deg); }
+  .photo-corner.br { bottom: 0; right: 0; transform: rotate(180deg); }
+
+  .hero-text {
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+    font-size: 1.6rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    letter-spacing: 0.15em;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+    font-size: clamp(4rem, 10vw, 8rem);
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 1.5s ease 0.6s forwards;
+  }
+
+  .hero-title .char {
+    display: inline-block;
+  }
+
+  .hero-divider {
+    width: 80px;
+    height: 1px;
+    background: var(--warm-brown);
+    margin: 2rem 0;
+    opacity: 0;
+    animation: drawLine 1s ease 1.2s forwards;
+    transform-origin: left;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    line-height: 2.2;
+    max-width: 450px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 1.5s forwards;
+  }
+
+  .hero-subtitle .highlight {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+    display: block;
+    margin-top: 2rem;
+    letter-spacing: 0.1em;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 2s forwards, gentleBounce 2.5s ease-in-out 3s infinite;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 30px;
+    background: var(--warm-brown);
+    margin: 0.8rem auto 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes drawLine {
+    from { transform: scaleX(0); opacity: 0; }
+    to { transform: scaleX(1); opacity: 1; }
+  }
+
+  @keyframes gentleBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ============ SECTION DIVIDER ============ */
+  .section-mark {
+    text-align: center;
+    padding: 6rem 0 4rem;
+    position: relative;
+  }
+
+  .section-mark .ornament {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold);
+    font-size: 1.8rem;
+    letter-spacing: 0.5em;
+    margin-bottom: 1rem;
+  }
+
+  .section-mark .label {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    letter-spacing: 0.4em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  .section-mark .title-cn {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 2.4rem;
+    color: var(--ink);
+    margin-top: 0.8rem;
+    letter-spacing: 0.15em;
+  }
+
+  /* ============ SONGS ============ */
+  .songs {
+    padding: 2rem 6vw 6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .song-list {
+    list-style: none;
+    border-top: 1px solid rgba(139, 98, 64, 0.25);
+  }
+
+  .song-item {
+    border-bottom: 1px solid rgba(139, 98, 64, 0.25);
+    transition: background 0.4s ease;
+    position: relative;
+  }
+
+  .song-item:hover {
+    background: rgba(184, 146, 74, 0.06);
+  }
+
+  .song-item.active {
+    background: rgba(184, 146, 74, 0.1);
+  }
+
+  .song-header {
+    display: grid;
+    grid-template-columns: 60px 1fr auto auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem 1rem;
+    cursor: pointer;
+  }
+
+  .song-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 1.8rem;
+    font-weight: 300;
+  }
+
+  .song-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.6rem;
+    color: var(--ink);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .song-meta {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+  }
+
+  .song-play-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--warm-brown);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    color: var(--ink);
+  }
+
+  .song-play-btn:hover {
+    background: var(--warm-brown);
+    color: var(--paper);
+    transform: scale(1.1);
+  }
+
+  .song-item.playing .song-play-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper);
+  }
+
+  .song-play-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Expanded story panel */
+  .song-story {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .song-item.active .song-story {
+    max-height: 1000px;
+  }
+
+  .song-story-inner {
+    padding: 0 1rem 3rem 5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .song-photos {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: var(--paper-deep);
+    overflow: hidden;
+    box-shadow:
+      0 15px 40px -10px var(--shadow),
+      inset 0 0 40px rgba(139, 98, 64, 0.12);
+  }
+
+  .song-photo-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  .song-photo-slide.active {
+    opacity: 1;
+  }
+
+  .song-photo-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: kenburns 12s ease-in-out infinite;
+  }
+
+  .song-photos::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 200, 150, 0.15), rgba(80, 40, 10, 0.25));
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  @keyframes kenburns {
+    0%, 100% { transform: scale(1) translate(0, 0); }
+    50% { transform: scale(1.12) translate(-2%, -1%); }
+  }
+
+  .song-text {
+    padding: 1rem 0;
+  }
+
+  .song-text .text-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--accent);
+    letter-spacing: 0.3em;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .song-text .text-eyebrow-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .song-text p {
+    font-size: 1.02rem;
+    line-height: 2.1;
+    color: var(--ink-soft);
+    font-weight: 300;
+    text-indent: 2em;
+  }
+
+  .song-text p + p {
+    margin-top: 1rem;
+  }
+
+  .song-text .quote {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+    text-align: center;
+    margin: 2rem 0 1rem;
+    letter-spacing: 0.2em;
+    line-height: 1.8;
+    text-indent: 0;
+  }
+
+  /* Progress bar */
+  .song-progress {
+    height: 2px;
+    background: rgba(139, 98, 64, 0.15);
+    margin: 1.5rem 0 0;
+    overflow: hidden;
+  }
+
+  .song-progress-bar {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.2s linear;
+  }
+
+  /* ============ FOOTER ============ */
+  .footer {
+    padding: 8rem 6vw 4rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .footer-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--gold);
+    font-size: 2rem;
+    letter-spacing: 0.5em;
+    margin-bottom: 3rem;
+  }
+
+  .footer-message {
+    max-width: 500px;
+    margin: 0 auto;
+    font-size: 1.1rem;
+    line-height: 2.2;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+
+  .footer-message .highlight {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+    display: block;
+    margin-top: 2rem;
+    letter-spacing: 0.15em;
+  }
+
+  .footer-signature {
+    margin-top: 4rem;
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    letter-spacing: 0.3em;
+  }
+
+  .footer-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 880px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding: 3rem 2rem;
+      gap: 3rem;
+      min-height: auto;
+      padding-top: 5rem;
+      padding-bottom: 5rem;
+    }
+    .hero-photo-wrap {
+      justify-self: center;
+      max-width: 320px;
+    }
+    .hero-title {
+      font-size: 4.5rem;
+    }
+    .songs { padding: 2rem 1.5rem 4rem; }
+    .song-header {
+      grid-template-columns: 40px 1fr auto;
+      gap: 1rem;
+      padding: 1.5rem 0.5rem;
+    }
+    .song-meta { display: none; }
+    .song-num { font-size: 1.4rem; }
+    .song-title { font-size: 1.2rem; }
+    .song-story-inner {
+      grid-template-columns: 1fr;
+      padding: 0 0.5rem 2.5rem 2.5rem;
+      gap: 1.5rem;
+    }
+    .scroll-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-photo-wrap">
+    <div class="hero-photo">
+      <img src="photos/hero.png" alt="碧君">
+      <span class="photo-corner tl"></span>
+      <span class="photo-corner tr"></span>
+      <span class="photo-corner bl"></span>
+      <span class="photo-corner br"></span>
+    </div>
+  </div>
+
+  <div class="hero-text">
+    <div class="hero-eyebrow">—— 想她的时候，就来听听</div>
+    <h1 class="hero-title">
+      <span class="char">碧</span><span class="char">君</span><span class="char">的</span><span class="char">歌</span>
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-subtitle">
+      她这一生唱过很多歌。<br>
+      在厨房里，在午后的窗前，<br>
+      在全家团聚时笑着唱起的老歌。<br>
+      每一首，都住着一段她。<br>
+      <span class="highlight">谢碧君 · 汪家的根，也是汪家的光</span>
+    </p>
+  </div>
+
+  <div class="scroll-hint">向下听她的歌</div>
+</section>
+
+<!-- ============ SECTION MARK ============ -->
+<div class="section-mark">
+  <div class="ornament">· · ·</div>
+  <div class="label">Songs She Loved</div>
+  <div class="title-cn">她的歌单</div>
+</div>
+
+<!-- Song intro -->
+<div style="max-width:600px;margin:-2rem auto 3rem;text-align:center;padding:0 2rem;position:relative;">
+  <p style="font-size:1rem;color:var(--ink-soft);line-height:2;font-weight:300;">
+    这是她一生最喜欢的几首歌。<br>
+    她在厨房做饭时哼过，<br>
+    在长长的午后听过，<br>
+    也曾经在我们小时候，唱给我们听。
+  </p>
+</div>
+
+<!-- ============ SONGS ============ -->
+<section class="songs">
+  <ul class="song-list" id="songList">
+
+    <!-- Song 1: 我只在乎你 -->
+    <li class="song-item" data-song="1">
+      <div class="song-header">
+        <div class="song-num">01</div>
+        <div class="song-title">我只在乎你</div>
+        <div class="song-meta">Xie Bijun | Teresa Teng Cover</div>
+        <button class="song-play-btn" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="song-story">
+        <div class="song-story-inner">
+          <div class="song-photos" data-photos="1">
+            <div class="song-photo-slide active"><img src="photos/song-01.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-02.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-03.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-04.jpg" alt="碧君" loading="lazy"></div>
+          </div>
+          <div class="song-text">
+            <div class="text-eyebrow">Her Story</div>
+            <div class="text-eyebrow-cn">—— 碧君和这首歌</div>
+            <p>妈妈从来不说想不想，从来不说舍不得。直到 2025 年那条短信——「你走之前我想和你一起呆几天，我怕以后你回来时间少了，我会想你的。」</p>
+            <p>那条短信，她生病以后，波波看了不下一百遍。</p>
+            <p>从今往后，每次想她的时候，就当她也正在想我们。</p>
+            <div class="quote">"任时光匆匆流去 我只在乎你"</div>
+            <div class="song-progress"><div class="song-progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Song 2: 甜蜜蜜 -->
+    <li class="song-item" data-song="2">
+      <div class="song-header">
+        <div class="song-num">02</div>
+        <div class="song-title">甜蜜蜜</div>
+        <div class="song-meta">Xie Bijun | Teresa Teng Cover</div>
+        <button class="song-play-btn" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="song-story">
+        <div class="song-story-inner">
+          <div class="song-photos" data-photos="2">
+            <div class="song-photo-slide active"><img src="photos/song-05.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-06.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-07.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-08.jpg" alt="碧君" loading="lazy"></div>
+          </div>
+          <div class="song-text">
+            <div class="text-eyebrow">Her Story</div>
+            <div class="text-eyebrow-cn">—— 碧君和这首歌</div>
+            <p>碧君最爱的画面是——全家人都到齐，一起吃饭。她在厨房，给大家做好吃的；全家流水席，有打麻将的，有看电视的，等着开饭。</p>
+            <p>这是她一辈子最甜蜜的样子。</p>
+            <div class="quote">"甜蜜蜜 你笑得甜蜜蜜"</div>
+            <div class="song-progress"><div class="song-progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Song 3: 我问你爱我有多深 -->
+    <li class="song-item" data-song="3">
+      <div class="song-header">
+        <div class="song-num">03</div>
+        <div class="song-title">我问你爱我有多深</div>
+        <div class="song-meta">Xie Bijun | Teresa Teng Cover</div>
+        <button class="song-play-btn" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="song-story">
+        <div class="song-story-inner">
+          <div class="song-photos" data-photos="3">
+            <div class="song-photo-slide active"><img src="photos/song-09.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-10.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-11.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-12.jpg" alt="碧君" loading="lazy"></div>
+          </div>
+          <div class="song-text">
+            <div class="text-eyebrow">Her Story</div>
+            <div class="text-eyebrow-cn">—— 碧君和这首歌</div>
+            <p>从波波刚生下来，碧君就说——「波波，你眼睛特别漂亮，我一看到就喜欢你了。」</p>
+            <p>不是因为懂事，不是因为出息，不是因为后来做了什么。这份无条件的爱，是给家人最大的力量。</p>
+            <div class="quote">"你问我爱你有多深 月亮代表我的心"</div>
+            <div class="song-progress"><div class="song-progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Song 4: 在水一方 -->
+    <li class="song-item" data-song="4">
+      <div class="song-header">
+        <div class="song-num">04</div>
+        <div class="song-title">在水一方</div>
+        <div class="song-meta">Xie Bijun | Teresa Teng Cover</div>
+        <button class="song-play-btn" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="song-story">
+        <div class="song-story-inner">
+          <div class="song-photos" data-photos="4">
+            <div class="song-photo-slide active"><img src="photos/song-13.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-14.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-15.jpg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-16.jpeg" alt="碧君" loading="lazy"></div>
+          </div>
+          <div class="song-text">
+            <div class="text-eyebrow">Her Story</div>
+            <div class="text-eyebrow-cn">—— 碧君和这首歌</div>
+            <p>那年清明，全家去给奶奶扫墓。碧君走不动了，波波在路上手挽着手，慢慢走。她说：「波波，我现在觉得，我好像是你的女儿。」</p>
+            <p>那一刻才明白——母女之间有一条看不见的命运线，一直一直，连在一起。</p>
+            <div class="quote">"绿草苍苍 白雾茫茫 有位佳人 在水一方"</div>
+            <div class="song-progress"><div class="song-progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Song 5: 云河 -->
+    <li class="song-item" data-song="5">
+      <div class="song-header">
+        <div class="song-num">05</div>
+        <div class="song-title">云河</div>
+        <div class="song-meta">Xie Bijun | Teresa Teng Cover</div>
+        <button class="song-play-btn" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="song-story">
+        <div class="song-story-inner">
+          <div class="song-photos" data-photos="5">
+            <div class="song-photo-slide active"><img src="photos/song-17.jpeg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-18.jpeg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-19.jpeg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-20.jpeg" alt="碧君" loading="lazy"></div>
+          </div>
+          <div class="song-text">
+            <div class="text-eyebrow">Her Story</div>
+            <div class="text-eyebrow-cn">—— 碧君和这首歌</div>
+            <p>碧君给波波起的名字是「静波」。汪 · 静 · 波——在大风大浪里，保持安静从容。</p>
+            <p>她把她一辈子都没歇下来的那个浪，托付给了波波。让她替她，把它静下来。</p>
+            <div class="quote">"云河 云河 飘向哪里"</div>
+            <div class="song-progress"><div class="song-progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <!-- Song 6: 小城故事 -->
+    <li class="song-item" data-song="6">
+      <div class="song-header">
+        <div class="song-num">06</div>
+        <div class="song-title">小城故事</div>
+        <div class="song-meta">Xie Bijun | Teresa Teng Cover</div>
+        <button class="song-play-btn" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="song-story">
+        <div class="song-story-inner">
+          <div class="song-photos" data-photos="6">
+            <div class="song-photo-slide active"><img src="photos/song-21.jpeg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-22.jpeg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-23.jpeg" alt="碧君" loading="lazy"></div>
+            <div class="song-photo-slide"><img src="photos/song-24.jpeg" alt="碧君" loading="lazy"></div>
+          </div>
+          <div class="song-text">
+            <div class="text-eyebrow">Her Story</div>
+            <div class="text-eyebrow-cn">—— 碧君和这首歌</div>
+            <p>碧君这一生苦过、爱过、教过、扛过。童年失去父亲，跟着姨妈长大；18 岁嫁到汪家，和丈夫一起走过 62 年。三次大病，都没有声张。</p>
+            <p>她不是受难者。她是这个家族真正的修复者。她从未把自己当成受害者。</p>
+            <div class="quote">"小城故事多 充满喜和乐"</div>
+            <div class="song-progress"><div class="song-progress-bar"></div></div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+  </ul>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="footer-ornament">· · ·</div>
+  <div class="footer-message">
+    她唱过的歌，会一直在这里。<br>
+    我们想她的时候，就来听听。
+  </div>
+  <div class="footer-signature">家人</div>
+  <div class="footer-date">In Memory · 2026</div>
+</footer>
+
+<!-- Hidden audio elements (one per song) -->
+<audio id="audio-1" preload="none" data-src="audio/01-wozhizaihuni.mp3"></audio>
+<audio id="audio-2" preload="none" data-src="audio/02-tianmimi.mp3"></audio>
+<audio id="audio-3" preload="none" data-src="audio/03-wowenniaiwoyouduoshen.mp3"></audio>
+<audio id="audio-4" preload="none" data-src="audio/04-zaishuiyifang.mp3"></audio>
+<audio id="audio-5" preload="none" data-src="audio/05-yunhe.mp3"></audio>
+<audio id="audio-6" preload="none" data-src="audio/06-xiaochenggushi.mp3"></audio>
+
+<script>
+  // ============ SONG PLAYER ============
+  const songItems = document.querySelectorAll('.song-item');
+  let currentSong = null;
+  let currentAudio = null;
+
+  songItems.forEach(item => {
+    const songId = item.dataset.song;
+    const header = item.querySelector('.song-header');
+    const playBtn = item.querySelector('.song-play-btn');
+    const progressBar = item.querySelector('.song-progress-bar');
+    const audio = document.getElementById('audio-' + songId);
+
+    // Lazy-load real src on first interaction
+    function ensureAudio() {
+      if (audio && !audio.src && audio.dataset.src) {
+        audio.src = audio.dataset.src;
+      }
+    }
+
+    function togglePlay(e) {
+      e.stopPropagation();
+
+      // Pause any other playing song
+      if (currentSong && currentSong !== item) {
+        currentSong.classList.remove('playing');
+        if (currentAudio) currentAudio.pause();
+      }
+
+      // Toggle this song
+      const isActive = item.classList.contains('active');
+      const isPlaying = item.classList.contains('playing');
+
+      if (!isActive) {
+        // Close all others
+        songItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      }
+
+      if (isPlaying) {
+        item.classList.remove('playing');
+        if (audio) audio.pause();
+      } else {
+        ensureAudio();
+        item.classList.add('playing');
+        currentSong = item;
+        currentAudio = audio;
+        if (audio) {
+          audio.play().catch(err => {
+            console.log('Audio not loaded yet:', err.message);
+          });
+        }
+        startPhotoRotation(item);
+      }
+    }
+
+    // Click on row toggles expansion
+    header.addEventListener('click', (e) => {
+      if (e.target.closest('.song-play-btn')) return;
+      const isActive = item.classList.contains('active');
+      songItems.forEach(i => {
+        if (i !== item) {
+          i.classList.remove('active');
+          i.classList.remove('playing');
+          const otherAudio = document.getElementById('audio-' + i.dataset.song);
+          if (otherAudio) otherAudio.pause();
+        }
+      });
+      item.classList.toggle('active', !isActive);
+      if (!isActive) startPhotoRotation(item);
+    });
+
+    playBtn.addEventListener('click', togglePlay);
+
+    // Progress tracking
+    if (audio) {
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          const pct = (audio.currentTime / audio.duration) * 100;
+          progressBar.style.width = pct + '%';
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        item.classList.remove('playing');
+        progressBar.style.width = '0%';
+      });
+    }
+  });
+
+  // ============ PHOTO ROTATION ============
+  const photoIntervals = {};
+
+  function startPhotoRotation(item) {
+    const photosWrap = item.querySelector('.song-photos');
+    const slides = photosWrap.querySelectorAll('.song-photo-slide');
+    const id = item.dataset.song;
+
+    if (photoIntervals[id]) clearInterval(photoIntervals[id]);
+
+    let idx = 0;
+    slides[idx].classList.add('active');
+    photoIntervals[id] = setInterval(() => {
+      slides.forEach(s => s.classList.remove('active'));
+      idx = (idx + 1) % slides.length;
+      slides[idx].classList.add('active');
+    }, 4000);
+  }
+
+  // Start initial rotation for any active song
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.song-item.active').forEach(startPhotoRotation);
+  });
+
+  // ============ HERO TITLE STAGGER ============
+  document.querySelectorAll('.hero-title .char').forEach((char, i) => {
+    char.style.animationDelay = (0.6 + i * 0.15) + 's';
+  });
+</script>
+
+</body>
+</html>
